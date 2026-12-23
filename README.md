@@ -1,0 +1,47 @@
+# Customer Retention and Revenue Risk
+
+Which good customers is a retailer losing, and how much revenue is at risk?
+
+> **Status:** in progress. The tested data loading and cleaning layer is in place. Customer segments, cohort retention and the Power BI dashboard come next.
+
+## Data
+
+[Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii) from UCI (CC BY 4.0): transactions from a UK online gift retailer, December 2009 to December 2011. See `data/README.md`.
+
+## How it works
+
+```text
+Excel workbook -> raw.transactions -> clean.transactions -> clean.sales -> clean.customer_sales
+                  exact copy          every row labelled    valid sales    known customers only
+```
+
+Rows are labelled, never deleted, so every exclusion can be counted.
+
+## Run it
+
+Needs Python 3.11+ and PostgreSQL. Create two databases, `retail` and `retail_test`.
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+copy .env.example .env
+```
+
+Put your PostgreSQL password in `.env`, download the data, then:
+
+```bash
+python -m src.load_raw
+python -m src.build_clean
+python -m src.checks
+```
+
+## Tests
+
+`pytest` runs the pipeline on a small workbook where the right answer for every row is known. It uses `retail_test` only.
+
+## Assumptions and limitations
+
+- Exact repeat lines on one invoice are treated as duplicates. Some could be genuine repeat scans.
+- Stock codes that are not five digits plus optional letters are treated as non-products, such as postage.
+- Customer analysis excludes sales with no customer ID.
