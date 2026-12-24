@@ -2,7 +2,7 @@
 
 Which good customers is a retailer losing, and how much revenue is at risk?
 
-> **Status:** in progress. Data loading, cleaning and customer segments are in place and tested. Cohort retention and the Power BI dashboard come next.
+> **Status:** in progress. Data loading, cleaning, customer segments and cohort retention are in place and tested. The Power BI dashboard comes next.
 
 ## Data
 
@@ -37,6 +37,7 @@ python -m src.load_raw
 python -m src.build_clean
 python -m src.checks
 python -m src.build_segments
+python -m src.build_cohorts
 ```
 
 ## Tests
@@ -46,8 +47,10 @@ python -m src.build_segments
 ## Assumptions and limitations
 
 - Exact repeat lines on one invoice are treated as duplicates. Some could be genuine repeat scans.
-- Stock codes that are not five digits plus optional letters are treated as non-products, such as postage.
+- Postage, fees, vouchers, samples and test items are not counted as product sales. The code rule was checked by hand against every excluded code.
 - Customer analysis excludes sales with no customer ID.
 - Recency and frequency still count orders that were later cancelled. Only spend is net.
 - `last_year_spend` is what a customer spent in their last active year. It estimates revenue at risk and is not a forecast.
+- The first cohort (December 2009) includes customers who were already buying before the data starts, so it looks unusually loyal.
+- December 2011 stops on the 9th, so it is flagged and left out of average retention.
 - Segment cut-offs are business rules chosen for this project.
