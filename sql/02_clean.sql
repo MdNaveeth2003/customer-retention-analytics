@@ -39,7 +39,9 @@ SELECT
         WHEN is_overlap                                    THEN 'sheet_overlap'
         WHEN copy_number > 1                               THEN 'duplicate_line'
         WHEN invoice ILIKE 'A%'                            THEN 'accounting_adjustment'
-        WHEN TRIM(stock_code) !~ '^[0-9]{5}[A-Za-z]*$'     THEN 'non_product'
+        -- Products have five digits plus optional letters. DCGS..., SP... and PADS are
+        -- also real products, found by reading the list of excluded codes.
+        WHEN TRIM(stock_code) !~* '^([0-9]{5}[a-z]*|DCGS.+|SP[0-9]+|PADS)$' THEN 'non_product'
         WHEN invoice ILIKE 'C%'                            THEN 'cancellation'
         WHEN quantity <= 0 OR price <= 0                   THEN 'invalid_amount'
         ELSE 'sale'

@@ -53,6 +53,21 @@ def test_each_row_gets_the_right_label(pipeline):
     ]
 
 
+@pytest.mark.parametrize("code, label", [
+    ("DCGS0058", "sale"), ("DCGSSGIRL", "sale"), ("SP1002", "sale"), ("PADS", "sale"), ("85123A", "sale"),
+    ("POST", "non_product"), ("AMAZONFEE", "non_product"), ("gift_0001_20", "non_product"),
+    ("TEST001", "non_product"), ("S", "non_product"),
+])
+def test_unusual_codes(pipeline, code, label):
+    conn, _ = pipeline
+    conn.execute("""INSERT INTO raw.transactions
+        (source_sheet, invoice, stock_code, quantity, invoice_date, price)
+        VALUES (2, '999999', %s, 1, '2011-01-05', 1)""", (code,))
+    run_sql_file(conn, "02_clean.sql")
+    found = conn.execute("SELECT line_type FROM clean.transactions WHERE invoice = '999999'").fetchone()[0]
+    assert found == label
+
+
 def test_sales_value_is_correct(pipeline):
     conn, _ = pipeline
     value = conn.execute("SELECT SUM(line_total) FROM clean.sales").fetchone()[0]
