@@ -2,7 +2,7 @@
 
 Which good customers is a retailer losing, and how much revenue is at risk?
 
-> **Status:** in progress. The tested data loading and cleaning layer is in place. Customer segments, cohort retention and the Power BI dashboard come next.
+> **Status:** in progress. Data loading, cleaning and customer segments are in place and tested. Cohort retention and the Power BI dashboard come next.
 
 ## Data
 
@@ -16,6 +16,8 @@ Excel workbook -> raw.transactions -> clean.transactions -> clean.sales -> clean
 ```
 
 Rows are labelled, never deleted, so every exclusion can be counted.
+
+`analytics.customer_segments` then scores each customer on recency, frequency and **net** spend. Net spend matters: customer 16446 appears to have spent £168,472.50, but cancelled all except £2.90.
 
 ## Run it
 
@@ -34,6 +36,7 @@ Put your PostgreSQL password in `.env`, download the data, then:
 python -m src.load_raw
 python -m src.build_clean
 python -m src.checks
+python -m src.build_segments
 ```
 
 ## Tests
@@ -45,3 +48,6 @@ python -m src.checks
 - Exact repeat lines on one invoice are treated as duplicates. Some could be genuine repeat scans.
 - Stock codes that are not five digits plus optional letters are treated as non-products, such as postage.
 - Customer analysis excludes sales with no customer ID.
+- Recency and frequency still count orders that were later cancelled. Only spend is net.
+- `last_year_spend` is what a customer spent in their last active year. It estimates revenue at risk and is not a forecast.
+- Segment cut-offs are business rules chosen for this project.
